@@ -14497,7 +14497,7 @@ procedure Tmainform1.FormShow(Sender: TObject);
 var
   s      : string;
   histogram_done,file_loaded,debug,filespecified,analysespecified,extractspecified,extractspecified2,focusrequest,checkfilter, wresult : boolean;
-  snr_min                     : double;
+  snr_min, tilt_result        : double;
   binning,focus_count,report  : integer;
   filename_output             : string;
 begin
@@ -14686,6 +14686,25 @@ begin
             halt(errorlevel);//In linux only range 0..255 possible
             {$ENDIF}
           end;{analyse fits and report HFD value}
+
+          {MOD: -tilt snr_min. Measure tilt from the command line and store TILT plus the
+           four corner medians in the file header. Same code path as the batch menu
+           "measure tilt and store to header keyword TILT", without the GUI.
+           Exit codes: 0 written, 1 write error, 2 not enough stars.}
+          if ((file_loaded) and (hasoption('tilt'))) then
+          begin
+            snr_min:=strtofloat2(getoptionvalue('tilt'));
+            if snr_min=0 then snr_min:=30;
+            tilt_result:=CCDinspector(img_loaded,head,mainform1.memo1.lines,snr_min,false {screenplot},false {three_corners},strtofloat(measuring_angle));
+            if tilt_result<100 then {success. TILT and the corners are added to the memo by CCDinspector}
+            begin
+              if save_fits_tiff_secure(img_loaded,mainform1.memo1.lines,filename2,head.bitpix)=false then
+                halt(1);
+              halt(0);
+            end
+            else
+              halt(2);
+          end;
 
           if hasoption('d') then
              database_path:=GetOptionValue('d')+DirectorySeparator; {specify a different database path}
