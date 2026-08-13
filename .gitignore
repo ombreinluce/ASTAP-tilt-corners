@@ -91,3 +91,18 @@ fabric.properties
 
 # End of https://www.toptal.com/developers/gitignore/api/jetbrains+all
 .github/workflows/ASTAP-scripts/.idea
+
+# ---------------------------------------------------------------------------
+# Fork ombreinluce/ASTAP-tilt-corners
+# Artefatti della compilazione Lazarus / Free Pascal.
+# Upstream non ne traccia nessuno: sono tutti rigenerati da "lazbuild -B astap.lpi".
+# ---------------------------------------------------------------------------
+*.o
+*.ppu
+*.obj
+*.compiled
+*.dbg
+*.lps
+*.exe
+lib/
+backup/
