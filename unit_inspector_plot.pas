@@ -578,6 +578,15 @@ begin
 
           update_text(memo,'TILT    = ',floattostr2(result)+'                / Delta HFD between worst and best corner. SNR>'+floattostrF(snr_min,FFgeneral,0,0));;//two decimals only for nice reporting
 
+          {MOD: also report the four corner medians. They are already calculated above and
+           would otherwise be discarded. Array coordinates, FITS 1,1 is left bottom:
+             13  23  33
+             12  22  32
+             11  21  31 }
+          update_text(memo,'TILT11  = ',floattostr2(median_11)+'                / Median HFD corner 11, array coords (X low, Y low)');
+          update_text(memo,'TILT31  = ',floattostr2(median_31)+'                / Median HFD corner 31, array coords (X high, Y low)');
+          update_text(memo,'TILT13  = ',floattostr2(median_13)+'                / Median HFD corner 13, array coords (X low, Y high)');
+          update_text(memo,'TILT33  = ',floattostr2(median_33)+'                / Median HFD corner 33, array coords (X high, Y high)');
 
           tilt_value:=100*(median_worst-median_best)/hfd_median;
           mess2:='  Tilt[HFD]='+floattostrF(median_worst-median_best,ffFixed,0,2)+' ('+floattostrF(tilt_value,ffFixed,0,0)+'%';{estimate tilt value}
