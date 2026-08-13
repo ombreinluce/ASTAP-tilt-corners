@@ -1,0 +1,50 @@
+From 1dd2e455b47d3aa9f197eb4afc2e36ba791b6dfd Mon Sep 17 00:00:00 2001
+From: Massimiliano Savioli <info@ombreinluce.it>
+Date: Thu, 13 Aug 2026 13:44:51 +0200
+Subject: [PATCH] Espone in header i quattro valori d'angolo dell'ottagono
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+CCDinspector calcola le nove mediane di zona, ne usa min e max per
+ricavare TILT e scarta il resto. I quattro valori d'angolo sono l'unico
+dato che dice quale angolo del sensore è il peggiore, e nella versione
+originale si leggono solo a schermo, un frame alla volta.
+
+Quattro update_text dopo la riga che scrive TILT, con i nomi interni
+delle zone per non presupporre la corrispondenza con TL/TR/BL/BR.
+Nessun calcolo nuovo: si stampano valori già in memoria.
+
+Ricade anche sul batch "measure tilt and store to header keyword TILT",
+che chiama la stessa funzione con screenplot=false.
+
+Verificato su un frame di M102: i quattro keyword riproducono
+esattamente l'ottagono a schermo (6.22 / 6.75 / 7.06 / 6.70), e gli
+stessi valori li dava anche ASTAP v2026.04.
+---
+ unit_inspector_plot.pas | 9 +++++++++
+ 1 file changed, 9 insertions(+)
+
+diff --git a/unit_inspector_plot.pas b/unit_inspector_plot.pas
+index 739c817..1c8b2c4 100644
+--- a/unit_inspector_plot.pas
++++ b/unit_inspector_plot.pas
+@@ -578,6 +578,15 @@ begin
+ 
+           update_text(memo,'TILT    = ',floattostr2(result)+'                / Delta HFD between worst and best corner. SNR>'+floattostrF(snr_min,FFgeneral,0,0));;//two decimals only for nice reporting
+ 
++          {MOD: also report the four corner medians. They are already calculated above and
++           would otherwise be discarded. Array coordinates, FITS 1,1 is left bottom:
++             13  23  33
++             12  22  32
++             11  21  31 }
++          update_text(memo,'TILT11  = ',floattostr2(median_11)+'                / Median HFD corner 11, array coords (X low, Y low)');
++          update_text(memo,'TILT31  = ',floattostr2(median_31)+'                / Median HFD corner 31, array coords (X high, Y low)');
++          update_text(memo,'TILT13  = ',floattostr2(median_13)+'                / Median HFD corner 13, array coords (X low, Y high)');
++          update_text(memo,'TILT33  = ',floattostr2(median_33)+'                / Median HFD corner 33, array coords (X high, Y high)');
+ 
+           tilt_value:=100*(median_worst-median_best)/hfd_median;
+           mess2:='  Tilt[HFD]='+floattostrF(median_worst-median_best,ffFixed,0,2)+' ('+floattostrF(tilt_value,ffFixed,0,0)+'%';{estimate tilt value}
+-- 
+2.54.0.windows.1
+
